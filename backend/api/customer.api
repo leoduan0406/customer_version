@@ -1,0 +1,52 @@
+syntax = "v1"
+
+type Customer {
+    ID        uint   `json:"id"`
+    KeyID     string `json:"keyid"`
+    LicNo     string `json:"licno"`
+    Timestamp string `json:"timestamp"`
+    Ver       string `json:"ver"`
+    UpVer     string `json:"up_ver"`
+    Customer  string `json:"customer"`
+}
+
+type CustomerListResp {
+    Code int       `json:"code"`
+    Msg  string    `json:"msg"`
+    Data []Customer `json:"data"`
+    Total int64     `json:"total"`
+}
+
+type CustomerResp {
+    Code int      `json:"code"`
+    Msg  string   `json:"msg"`
+    Data Customer `json:"data"`
+}
+
+type ImportReq {
+    FilePath string `json:"file_path"`
+}
+
+@server(
+    prefix: /api
+)
+service customer-api {
+    @doc "获取客户版本列表"
+    @handler listHandler
+    get /customer/versions (CustomerListReq) returns (CustomerListResp)
+
+    @doc "获取单个客户版本"
+    @handler getHandler
+    get /customer/version/:id returns (CustomerResp)
+
+    @doc "导入客户版本"
+    @handler importHandler
+    post /customer/import returns (CustomerResp)
+}
+
+type CustomerListReq {
+    Page     int    `form:"page,default=1"`
+    PageSize int    `form:"page_size,default=10"`
+    KeyID    string `form:"keyid,optional"`
+    Customer string `form:"customer,optional"`
+}

@@ -1,0 +1,21 @@
+FROM golang:1.24-bookworm
+
+WORKDIR /app
+
+COPY backend/go.mod backend/go.sum ./
+RUN go mod download
+
+COPY backend/ ./
+RUN CGO_ENABLED=1 go build -o server .
+
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=0 /app/server .
+COPY --from=0 /app/etc ./etc
+
+EXPOSE 8888
+
+CMD ["./server", "-f", "etc/config.yaml"]
